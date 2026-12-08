@@ -26,4 +26,4 @@ From: condaforge/miniforge3:latest
     python -c "import sys, pandas, numpy, matplotlib; assert sys.version_info[:2] == (3, 12); print('qc_report OK', pandas.__version__, numpy.__version__, matplotlib.__version__)"
 
 %runscript
-    exec "$@"
+    exec "$@" 
