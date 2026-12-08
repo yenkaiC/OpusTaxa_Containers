@@ -5,11 +5,13 @@ From: condaforge/miniforge3:latest
     Author OpusTaxa
     Tool qc_report
     Version 1.0
-    Build 1
+    Build 2
 
 %post
     apt-get update && apt-get install -y procps && apt-get clean -y
-    mamba install -y -c conda-forge \
+    # Separate env: installing python=3.12 into base would downgrade the
+    # Python that conda/mamba themselves run on and break the install.
+    mamba create -y -p /opt/qc_report -c conda-forge --override-channels \
         python=3.12 \
         pandas=2.2 \
         numpy=2.1 \
@@ -17,8 +19,11 @@ From: condaforge/miniforge3:latest
     mamba clean -a -y
 
 %environment
-    export PATH=/opt/conda/bin:$PATH
+    export PATH=/opt/qc_report/bin:/opt/conda/bin:$PATH
     export MPLBACKEND=Agg
+
+%test
+    python -c "import sys, pandas, numpy, matplotlib; assert sys.version_info[:2] == (3, 12); print('qc_report OK', pandas.__version__, numpy.__version__, matplotlib.__version__)"
 
 %runscript
     exec "$@"
