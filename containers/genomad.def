@@ -8,6 +8,7 @@ From: quay.io/biocontainers/genomad:1.8.0--pyhdfd78af_0
     Author OpusTaxa
     Tool genomad
     Version 1.8.0
+    Build 1
 
 %runscript
     exec "$@"
