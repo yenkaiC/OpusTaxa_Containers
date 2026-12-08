@@ -1,0 +1,23 @@
+Bootstrap: docker
+From: condaforge/miniforge3:latest
+
+%labels
+    Author OpusTaxa
+    Tool qc_report
+    Version 1.0
+
+%post
+    apt-get update && apt-get install -y procps && apt-get clean -y
+    mamba install -y -c conda-forge \
+        python=3.12 \
+        pandas=2.2 \
+        numpy=2.1 \
+        matplotlib-base=3.9
+    mamba clean -a -y
+
+%environment
+    export PATH=/opt/conda/bin:$PATH
+    export MPLBACKEND=Agg
+
+%runscript
+    exec "$@"

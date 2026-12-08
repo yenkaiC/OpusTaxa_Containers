@@ -1,0 +1,13 @@
+Bootstrap: docker
+From: quay.io/biocontainers/genomad:1.8.0--pyhdfd78af_0
+
+# Built on the Bioconda image so the tensorflow/keras<3 stack that geNomad 1.8
+# needs is already solved. Keep this version in step with Workflow/envs/genomad.yaml.
+
+%labels
+    Author OpusTaxa
+    Tool genomad
+    Version 1.8.0
+
+%runscript
+    exec "$@"
