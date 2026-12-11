@@ -32,6 +32,7 @@ jobs:
       img_sylph_changed: ${{ steps.filter.outputs.img_sylph }}
       img_genomad_changed: ${{ steps.filter.outputs.img_genomad }}
       img_qc_report_changed: ${{ steps.filter.outputs.img_qc_report }}
+      img_deacon_changed: ${{ steps.filter.outputs.img_deacon }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -82,6 +83,8 @@ jobs:
               - 'containers/genomad.def'
             img_qc_report:
               - 'containers/qc_report.def'
+            img_deacon:
+              - 'containers/deacon.def'
 
 
   build-opustaxa_antismash:
@@ -641,3 +644,34 @@ jobs:
       - name: Push opustaxa_qc_report to Quay.io
         run: |
           apptainer push opustaxa_qc_report.sif oras://quay.io/yenkai_chen_id/opustaxa_qc_report:${{ env.LAST_TAG }}
+
+  build-deacon:
+    needs: check-for-changes
+    if: needs.check-for-changes.outputs.img_deacon_changed == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Install Apptainer
+        run: |
+          sudo apt update
+          sudo apt install -y software-properties-common
+          sudo add-apt-repository -y ppa:apptainer/ppa
+          sudo apt update
+          sudo apt install -y apptainer
+      - name: Allow unprivileged user namespaces (Ubuntu 24.04 AppArmor)
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Get latest tag
+        id: get_tag
+        run: echo "LAST_TAG=$(git describe --tags --abbrev=0)" >> $GITHUB_ENV
+      - name: Log in to Quay.io
+        run: |
+          echo "${{ secrets.QUAY_PASSWORD }}" | apptainer remote login --username "${{ secrets.QUAY_USERNAME }}" oras://quay.io
+      - name: Build opustaxa_deacon
+        run: |
+          apptainer build opustaxa_deacon.sif containers/deacon.def
+      - name: Push opustaxa_deacon to Quay.io
+        run: |
+          apptainer push opustaxa_deacon.sif oras://quay.io/yenkai_chen_id/opustaxa_deacon:${{ env.LAST_TAG }}

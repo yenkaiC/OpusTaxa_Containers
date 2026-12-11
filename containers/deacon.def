@@ -1,0 +1,33 @@
+Bootstrap: docker
+From: condaforge/miniforge3:latest
+
+# Custom read depletion (OpusTaxa host_removal: custom)
+#   deacon             minimizer index build/merge/fetch and read filtering
+#   ncbi-datasets-cli  downloads genomes given as NCBI assembly accessions
+# Installed into their own environment so conda in the base env is untouched.
+
+%labels
+    Author OpusTaxa
+    Tool deacon
+    Version 0.20.0
+    Build 1
+
+%post
+    apt-get update && apt-get install -y procps && apt-get clean -y
+    mamba create -y -p /opt/deacon -c conda-forge -c bioconda --override-channels \
+        deacon=0.20.0 \
+        ncbi-datasets-cli=18.42.0 \
+        unzip \
+        gzip
+    mamba clean -a -y
+
+%environment
+    export PATH=/opt/deacon/bin:/opt/conda/bin:$PATH
+
+%test
+    deacon --version
+    datasets --version
+    unzip -v | head -1
+
+%runscript
+    exec "$@"
