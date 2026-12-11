@@ -30,4 +30,4 @@ From: condaforge/miniforge3:latest
     unzip -v | head -1
 
 %runscript
-    exec "$@"
+    exec "$@" 
